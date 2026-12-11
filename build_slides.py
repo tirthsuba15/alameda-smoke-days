@@ -15,7 +15,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
 
 REPO_URL = "https://github.com/tirthsuba15/alameda-smoke-days"
-AUTHOR = "Tirth Suba"
+AUTHOR = "Irvington High School AI/ML Club"
 EVENT = "Bay Area Winter Research Showcase · December 11, 2026"
 
 SMOKE = "D55E00"
