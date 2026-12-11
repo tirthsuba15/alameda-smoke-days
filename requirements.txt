@@ -1,0 +1,5 @@
+pandas
+matplotlib
+scipy
+qrcode[pil]
+python-pptx
