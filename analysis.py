@@ -205,6 +205,33 @@ def figures(df, by_year, sy_counts, smoke_col):
     fig.tight_layout()
     fig.savefig("figures/2_worst_aqi_heatmap.png", dpi=200)
 
+    # Figure 2, ink-saving print version: only unhealthy months are colored
+    fig, ax = plt.subplots(figsize=(11, 5.2))
+    cmap_p = ListedColormap(["#FFFFFF", "#FDBF6F", "#E31A1C", "#6A3D9A"])
+    norm_p = BoundaryNorm([0, 101, 151, 201, 500], cmap_p.N)
+    im = ax.imshow(worst.values, aspect="auto", cmap=cmap_p, norm=norm_p)
+    ax.set_xticks(np.arange(-0.5, len(worst.columns)), minor=True)
+    ax.set_yticks(np.arange(-0.5, 12), minor=True)
+    ax.grid(which="minor", color="#DDDDDD", linewidth=0.6)
+    ax.tick_params(which="minor", length=0)
+    ax.set_yticks(range(12), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
+    ax.set_xticks(range(0, len(worst.columns), 5), worst.columns[::5])
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(facecolor=c, edgecolor="#999", label=l) for c, l in
+                       zip(["#FFFFFF", "#FDBF6F", "#E31A1C", "#6A3D9A"],
+                           ["AQI 100 or less", "101–150 Sensitive", "151–200 Unhealthy", "201+ Very unhealthy"])],
+              loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=4, frameon=False, fontsize=10.5)
+    for (yr, mo), label in {(2018, 11): "Camp Fire", (2020, 9): "SCU/LNU", (2017, 10): "Tubbs"}.items():
+        ax.text(list(worst.columns).index(yr), mo - 1, label, ha="center", va="center", fontsize=8,
+                color="white", fontweight="bold",
+                path_effects=[patheffects.withStroke(linewidth=2.5, foreground="black")])
+    style(ax, "Summer smog has faded; the worst recent days are fall wildfire smoke",
+          "Worst single-day AQI in each month; only months above AQI 100 are colored. Source: U.S. EPA AirData")
+    for s in ("left", "bottom"):
+        ax.spines[s].set_visible(False)
+    fig.tight_layout()
+    fig.savefig("figures/2_worst_aqi_heatmap_print.png", dpi=200)
+
     # Figure 3: school days with unhealthy air
     fig, ax = plt.subplots(figsize=(11, 6))
     smoke = sy_counts.get(smoke_col, pd.Series(0, index=sy_counts.index))

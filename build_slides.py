@@ -106,7 +106,7 @@ def make_qr(path="slides/qr.png"):
 
 
 # ---------- PDF (HTML printed by Chrome) ----------
-CSS = """
+CSS_TEMPLATE = """
 @page { size: 13.333in 7.5in; margin: 0 }
 * { box-sizing: border-box; margin: 0 }
 body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #%(ink)s }
@@ -136,14 +136,19 @@ li:before { content: ""; position: absolute; left: 0; top: .17in; width: .14in; 
 .concl ul { margin-top: .3in; max-width: 9.3in }
 .concl li { font-size: 19pt }
 .ack { font-size: 12pt; color: #%(muted)s; margin-top: auto; max-width: 8.6in; line-height: 1.35 }
-""" % {"ink": INK, "smoke": SMOKE, "muted": MUTED}
+"""
+CSS = CSS_TEMPLATE % {"ink": INK, "smoke": SMOKE, "muted": MUTED}
+# Ink-saving print version: black/grey text, no side bar, light heatmap
+PRINT_CSS = (CSS_TEMPLATE % {"ink": "000000", "smoke": "333333", "muted": "555555"}
+             + ".bar { display: none } .take { border-left: 3px solid #999 }")
+PRINT_IMAGES = {"figures/2_worst_aqi_heatmap.png": "figures/2_worst_aqi_heatmap_print.png"}
 
 
 def b64(path):
     return "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
-def build_html(qr):
+def build_html(qr, printable=False):
     e = html.escape
     out = []
     for s in SLIDES:
@@ -159,7 +164,7 @@ def build_html(qr):
                        f'<h1>{e(s["title"])}</h1><ul>{lis}</ul></div>')
         elif k == "chart":
             out.append(f'<div class="s"><div class="bar"></div><div class="label">{e(s["label"])}</div>'
-                       f'<div class="chart"><img src="{b64(s["image"])}"></div>'
+                       f'<div class="chart"><img src="{b64(PRINT_IMAGES.get(s["image"], s["image"]) if printable else s["image"])}"></div>'
                        f'<div class="take">{e(s["takeaway"])}</div></div>')
         elif k == "stats":
             cells = "".join(f'<div><div class="num">{e(n)}</div><div class="what">{e(w)}</div>'
@@ -171,7 +176,8 @@ def build_html(qr):
             out.append(f'<div class="s concl"><div class="bar"></div><div class="label">{e(s["label"])}</div>'
                        f'<h1>{e(s["title"])}</h1><ul>{lis}</ul><div class="ack">{e(s["ack"])}</div>'
                        f'<div class="qr"><img src="{b64(qr)}">{e(REPO_URL.replace("https://", ""))}</div></div>')
-    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{''.join(out)}</body></html>"
+    css = PRINT_CSS if printable else CSS
+    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{css}</style></head><body>{''.join(out)}</body></html>"
 
 
 def build_pdf(html_path, pdf_path):
@@ -250,5 +256,7 @@ if __name__ == "__main__":
     qr = make_qr()
     open("slides/deck.html", "w").write(build_html(qr))
     build_pdf("slides/deck.html", "slides/Smoke_Days_at_School.pdf")
+    open("slides/deck_print.html", "w").write(build_html(qr, printable=True))
+    build_pdf("slides/deck_print.html", "slides/Smoke_Days_at_School_PRINT.pdf")
     build_pptx("slides/Smoke_Days_at_School.pptx", qr)
     print("Built slides/Smoke_Days_at_School.pdf and .pptx")
