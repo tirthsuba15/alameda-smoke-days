@@ -7,6 +7,7 @@ Run after analysis.py:  python build_slides.py
 import base64
 import html
 import os
+import re
 import subprocess
 
 import qrcode
@@ -159,7 +160,7 @@ def build_html(qr, printable=False):
                        f'<div class="who"><b>{e(AUTHOR)}</b><br>{e(EVENT)}</div>'
                        f'<div class="qr"><img src="{b64(qr)}">Scan for code &amp; data</div></div>')
         elif k == "text":
-            lis = "".join(f'<li class="{"n" if b[0].isdigit() else ""}">{e(b)}</li>' for b in s["bullets"])
+            lis = "".join(f'<li class="{"n" if re.match(r"\d+\. ", b) else ""}">{e(b)}</li>' for b in s["bullets"])
             out.append(f'<div class="s"><div class="bar"></div><div class="label">{e(s["label"])}</div>'
                        f'<h1>{e(s["title"])}</h1><ul>{lis}</ul></div>')
         elif k == "chart":
@@ -203,7 +204,7 @@ def textbox(slide, x, y, w, h, text, size, bold=False, color=INK):
 
 
 def bullets(slide, x, y, w, h, items, size):
-    mark = lambda t: t if t[0].isdigit() else "• " + t
+    mark = lambda t: t if re.match(r"\d+\. ", t) else "• " + t
     tf = textbox(slide, x, y, w, h, mark(items[0]), size)
     for it in items[1:]:
         p = tf.add_paragraph()
